@@ -1,10 +1,13 @@
+import type { Category, Client, Project } from './models';
+export type { Category } from './models';
+
 export const business = {
   name: 'Acadia Drywall',
   phone: '647.210.0253',
   telephone: '+16472100253',
   url: 'https://acadiadrywall.ca',
-  // Publish a city/service radius only after the owner confirms it.
-  serviceArea: '',
+  // Current coverage confirmed by the user; expand only as coverage changes.
+  serviceArea: 'Newmarket, Ontario',
 };
 
 export const services = [
@@ -45,14 +48,13 @@ export const services = [
   },
 ];
 
-export type Category = 'All work' | 'Residential' | 'Commercial' | 'Industrial';
 export const categories: Category[] = ['All work', 'Residential', 'Commercial', 'Industrial'];
 
-export const projects = [
-  { id: 'residential-1', category: 'Residential', title: 'Every curve. Every corner.', description: 'Detailed ceilings, arched openings and interior wall finishing.', alt: 'Residential interior with arched windows, curved drywall ceilings and taped wall joints' },
-  { id: 'commercial-9', category: 'Commercial', title: 'Spaces that mean business.', description: 'Sculpted ceiling details and finished commercial interiors.', alt: 'Completed commercial reception area with circular ceiling features and a textured wall' },
-  { id: 'industrial-2', category: 'Industrial', title: 'Good work starts underneath.', description: 'Metal stud framing and partition construction.', alt: 'Interior corridor with exposed metal stud framing before drywall installation' },
-  { id: 'residential-3', category: 'Residential', title: 'Made for the way you live.', description: 'Finished residential ceilings and architectural details.', alt: 'Finished residential room with arched windows and a feature ceiling above a chandelier' },
+const projectArchive = [
+  { id: 'residential-1', category: 'Residential', title: 'Architectural ceilings', description: 'Detailed ceilings, arched openings and interior wall finishing.', alt: 'Residential interior with arched windows, curved drywall ceilings and taped wall joints' },
+  { id: 'commercial-9', category: 'Commercial', title: 'Commercial reception', description: 'Sculpted ceiling details and finished commercial interiors.', alt: 'Completed commercial reception area with circular ceiling features and a textured wall' },
+  { id: 'industrial-2', category: 'Industrial', title: 'Metal stud framing', description: 'Metal stud framing and partition construction.', alt: 'Interior corridor with exposed metal stud framing before drywall installation' },
+  { id: 'residential-3', category: 'Residential', title: 'Residential interiors', description: 'Finished residential ceilings and architectural details.', alt: 'Finished residential room with arched windows and a feature ceiling above a chandelier' },
   { id: 'commercial-7', category: 'Commercial', title: 'Detail, carried through.', description: 'Interior partitions and integrated ceiling features.', alt: 'Finished commercial corridor with circular lighted ceiling details and interior partitions' },
   { id: 'industrial-4', category: 'Industrial', title: 'Ready for what comes next.', description: 'Interior walls, finished ceilings and practical workspaces.', alt: 'Finished interior workspace with drywall partitions, cabinets and suspended ceiling lighting' },
   { id: 'residential-2', category: 'Residential', title: 'Taking shape.', description: 'A circular ceiling feature during taping and finishing.', alt: 'Circular drywall ceiling feature with visible taped joints during construction' },
@@ -69,10 +71,26 @@ export const projects = [
   { id: 'industrial-3', category: 'Industrial', title: 'The bigger picture.', description: 'Interior build-out and ceiling finishing.', alt: 'Large interior build-out with finished walls and a suspended ceiling' },
 ] as const;
 
-export const faqs = [
-  { question: 'What kind of projects do you take on?', answer: 'Acadia’s portfolio includes residential, commercial and industrial interiors. Our listed specializations include medical centres, dental offices, retail spaces and business offices. Tell us about your project so we can discuss the right scope.' },
-  { question: 'Can you handle more than drywall?', answer: 'Yes. Our interior services include wood and metal framing, taping and plastering, T-bar ceilings, demising walls and home insulation. Include the services you need in your inquiry and we’ll discuss them together.' },
-  { question: 'What do you need to prepare an estimate?', answer: 'Start with your project location and a short description of the work. If you know the approximate size, services needed or preferred start date, include those too. We can discuss drawings and any site visit requirements when we follow up.' },
-  { question: 'Do you work with general contractors?', answer: 'Yes. Get in touch about tender invitations, subcontracting opportunities or an upcoming interior build-out. Include your company, scope and bid deadline. You can also ask for the insurance, WSIB or other prequalification documents your project requires.' },
-  { question: 'Do you work in my area?', answer: 'Include the city or town where your project is located, or call 647.210.0253. We’ll confirm whether we can take on the work in your area before you spend time preparing a detailed brief.' },
+export const projects: Project[] = projectArchive.map((project, order) => {
+  const cover = {
+    src: `/images/${project.id}.webp`,
+    srcSet: `/images/${project.id}-small.webp 360w, /images/${project.id}.webp 600w`,
+    alt: project.alt,
+    width: 600,
+    height: 450,
+  };
+  return { ...project, cover, images: [cover], published: true, order };
+});
+
+// Relationships recovered from the original Acadia homepage. New records and
+// uploaded logo URLs need no changes to the client-wall component.
+export const clients: Client[] = [
+  { id: 'servicemaster', name: 'ServiceMaster Restore', displayName: 'ServiceMaster', descriptor: 'RESTORE', wordmark: 'italic', published: true, order: 0 },
+  { id: 'living', name: 'Living Realty', displayName: 'LIVING', descriptor: 'REALTY', wordmark: 'boxed', published: true, order: 1 },
+  { id: 'meridian', name: 'Meridian Construction', displayName: 'meridian', descriptor: 'CONSTRUCTION', wordmark: 'sans', published: true, order: 2 },
+  { id: 'del', name: 'DEL Property Management', displayName: 'DEL', descriptor: 'PROPERTY MANAGEMENT', wordmark: 'sans', published: true, order: 3 },
+  { id: 'antham', name: 'Antham Construction Group', displayName: 'ANTHAM', descriptor: 'CONSTRUCTION GROUP', wordmark: 'serif', published: true, order: 4 },
+  { id: 'ashbury', name: 'Ashbury', displayName: 'ASHBURY', wordmark: 'sans', published: true, order: 5 },
+  { id: 'symposium', name: 'Symposium Café', displayName: 'Symposium', descriptor: 'CAFÉ · RESTAURANT', wordmark: 'serif', published: true, order: 6 },
+  { id: 'cairn', name: 'Cairn Control Systems', displayName: 'CAIRN', descriptor: 'CONTROL SYSTEMS', wordmark: 'boxed', published: true, order: 7 },
 ];

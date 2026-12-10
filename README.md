@@ -33,19 +33,33 @@ Form POSTs use URL-encoded data. An unsuccessful response keeps the user's input
 
 ## Content and business facts
 
-- `src/content.ts`: phone, production URL, services, project descriptions, FAQs, optional confirmed service area.
-- `src/App.tsx`: page copy, client names, commercial capabilities and form.
+- `src/content.ts`: phone, production URL, services, client records, project records, optional confirmed service area.
+- `src/models.ts`: public `Client`, `Project`, and `ImageAsset` contracts for future CMS integration.
+- `src/App.tsx`: restrained page structure, hero, navigation, expandable capabilities, contact and footer.
+- `src/components/Clients.tsx`: data-driven eight-company client wall, with uploaded-logo support and wordmark fallbacks.
+- `src/components/Portfolio.tsx`: data-driven gallery, category filters, progressive expansion, keyboard-accessible lightbox and multiple photos per project.
+- `src/components/EstimateForm.tsx`: four required inquiry fields; phone, company, project type and timeline stay optional inside an expandable area.
 - `src/styles.css`: brand palette, typography, layout and responsive styles.
 - `scripts/prerender.tsx`: page metadata, canonical URLs, social metadata, business/service structured data, sitemap.
 - `public/images`: optimized real portfolio photos and social image.
 
 The production URL is `https://acadiadrywall.ca`. Change `business.url` and the domain redirects if the final domain changes. Add a verified service region to `business.serviceArea` to include it in structured data, then update visible copy, page title and description consistently.
 
+Current coverage is **Newmarket, Ontario**, confirmed by the user. `business.serviceArea` supplies the hero location, concise company introduction, service-area detail, search title/description and structured data. Update this value when the actual coverage expands. The header's clickable phone number is visible on mobile, tablet and desktop.
+
+### Design and V2 content integration
+
+The homepage has five sections: a short introduction with one photograph and estimate button, past clients, selected work, compact services, and the inquiry form. The layout uses a shared 1080px maximum width, modest headings, equal gallery columns and consistent spacing. All primary actions lead to the same estimate form. The mobile floating action only appears after the opening estimate button leaves view and disappears while the contact section is visible.
+
+There are no entrance animations, scroll choreography or animated decorative elements. Button hover feedback is limited to colour changes; the form shows a spinner only while submitting. The complete content remains readable without JavaScript, and reduced-motion preferences are respected. Backgrounds, fonts and imagery remain local assets.
+
+V2 is **not implemented**. Content is prepared for it: client and project components receive record arrays, filter by `published`, and sort by `order`. Clients accept a `logo` image or a name fallback. Projects have stable IDs, a category, descriptive text, a cover image and an `images` array. Image records carry their own URL, alt text and dimensions rather than requiring a local filename convention in the UI. A future CMS adapter can supply these records without changing either layout. Arbitrary numbers of clients/projects are supported; the initial four portfolio items expand to the full published collection. Keep CMS content in prerendered build output when integrating publishing so the existing SEO and no-JavaScript behavior remain intact. If the CMS serves images from another origin, explicitly allow that origin in `netlify.toml`'s content security policy, or copy those images into the build; the current policy intentionally permits local assets only.
+
 ### Facts to confirm before production launch
 
 The site avoids invented reviews, ratings, city coverage, insurance/bonding assertions, project values, turnaround guarantees and project names. It uses the original website's services, phone, client relationships and construction-experience statement.
 
-- **Service area / local SEO:** no specific coverage was verifiable from the official site. A 2021 construction notice lists an Aurora address for a company with the same name, but that does not establish this company's current address or service radius. No street address or GTA-wide claim was published. Obtain the actual home base and service radius. Replace the location-confirmation language and FAQ with useful, specific coverage. Add only genuine city/service pages with distinct content if later warranted.
+- **Service area / local SEO:** Newmarket, Ontario is confirmed and included in the site. A street address, wider service radius and Google Business Profile details have not been provided. Expand coverage only when confirmed; no GTA-wide claim is published. Add only genuine city/service pages with distinct content if later warranted.
 - **Lead inbox:** configure the actual recipient in Netlify and verify delivery before launch.
 - **Services / capabilities:** confirm current services, commercial tender process and availability. Copy asks customers to request prequalification information; it does not claim the company has particular credentials.
 - **Social proof:** past-client names reproduce relationships already stated on the original site. Confirm continuing permission/accuracy. Obtain attributed testimonials or a verified Google Business Profile; no fake reviews or aggregate-rating schema were added.
@@ -65,9 +79,9 @@ Reviewed December 9, 2026:
 - Original logo: https://acadiadrywall.ca/img/logo.png
 - Project photos: `/img/residential/1.jpg` through `5.jpg`, `/img/commercial/1.jpg` through `9.jpg`, `/img/industrial/1.jpg` through `4.jpg` on the original domain. All 18 returned HTTP 200 during review.
 
-Project titles are editorial descriptions of the visible work, not claims about named clients or locations. Categories are retained from the original site's gallery. The site contains no AI-generated or stock project photos. The refreshed logo is a code-native interpretation of the existing Acadia mark; the original is retained in the image assets.
+Project titles are editorial descriptions of the visible work, not claims about named clients or locations. Categories are retained from the original site's gallery. The site contains no AI-generated or stock project photos. The supplied logo is stored unchanged at `public/images/acadialogo.png` and used in the header, footer, favicon and business structured data. The header/footer SVG viewport fits the mark's visible bounds without modifying the original PNG.
 
-The prepared assets are included source assets and need not be regenerated for normal builds. To regenerate them, `npm run assets` uses `ACADIA_ASSET_SOURCE`, or the OS temporary directory's `acadia-site-review` folder, and downloads missing gallery photos from the original site. Original `logo.png` must be present in that source folder.
+The prepared assets are included source assets and need not be regenerated for normal builds. To regenerate them, `npm run assets` uses `ACADIA_ASSET_SOURCE`, or the OS temporary directory's `acadia-site-review` folder, and downloads missing gallery photos from the original site. The supplied logo remains a checked-in asset and is not regenerated.
 
 Fonts: Manrope and DM Sans, self-hosted via Fontsource; respective license files are in the installed packages. Icons: Lucide (ISC license).
 
@@ -79,7 +93,7 @@ npx playwright install chromium
 npm test
 ```
 
-Tests exercise desktop and mobile layouts, initial-HTML SEO/form discovery, gallery filtering and keyboard focus restoration, form failure/retry/success with intercepted requests, FAQs and automated WCAG A/AA accessibility checks. Intercepted form tests do **not** prove live email delivery. Run the deployed-site test above for that.
+Tests exercise desktop and mobile layouts, initial-HTML SEO/form discovery, gallery filtering and keyboard focus restoration, form failure/retry/success with intercepted requests, expandable capabilities, immediate CTA visibility, reduced motion, and automated WCAG A/AA accessibility checks. Intercepted form tests do **not** prove live email delivery. Run the deployed-site test above for that.
 
 There is no blanket SPA rewrite: real generated routes and Netlify's `404.html` retain proper not-found HTTP behavior. Static HTML is readable with JavaScript disabled; gallery enlargement/filtering and AJAX form handling enhance it when JavaScript runs.
 

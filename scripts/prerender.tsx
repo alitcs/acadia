@@ -6,7 +6,7 @@ import { business, services } from '../src/content';
 const template = await readFile('dist/index.html', 'utf8');
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const descriptions: Record<Page, { title: string; description: string; path: string }> = {
-  home: { title: 'Acadia Drywall | Drywall, Framing & Interior Finishing', description: 'Drywall, wood and metal framing, taping, plastering, T-bar ceilings and insulation. Explore Acadia’s residential, commercial and industrial work. Request an estimate or call 647-210-0253.', path: '/' },
+  home: { title: business.serviceArea ? `Drywall Contractor in ${business.serviceArea} | Acadia Drywall` : 'Acadia Drywall | Drywall, Framing & Interior Finishing', description: `Acadia Drywall provides drywall, framing, taping, ceilings and interior finishing${business.serviceArea ? ` in ${business.serviceArea}` : ''}. Explore our work and request an estimate.`, path: '/' },
   privacy: { title: 'Privacy Policy | Acadia Drywall', description: 'How Acadia Drywall uses the information you share when requesting an interior finishing estimate.', path: '/privacy/' },
   'thank-you': { title: 'Thank You for Your Inquiry | Acadia Drywall', description: 'Your project inquiry has been received. Acadia Drywall will review your details and get in touch.', path: '/thank-you/' },
   'not-found': { title: 'Page Not Found | Acadia Drywall', description: 'Find your way back to Acadia Drywall’s services, project portfolio and estimate form.', path: '/404.html' },
@@ -15,7 +15,7 @@ const descriptions: Record<Page, { title: string; description: string; path: str
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'HomeAndConstructionBusiness', '@id': `${business.url}/#business`, name: business.name, url: business.url, telephone: business.telephone, image: `${business.url}/images/social.jpg`, logo: `${business.url}/images/logo.png`, description: descriptions.home.description, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Interior finishing services', itemListElement: services.map(service => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.title, description: service.description } })) }, ...(business.serviceArea ? { areaServed: business.serviceArea } : {}) },
+    { '@type': 'HomeAndConstructionBusiness', '@id': `${business.url}/#business`, name: business.name, url: business.url, telephone: business.telephone, image: `${business.url}/images/social.jpg`, logo: `${business.url}/images/acadialogo.png`, description: descriptions.home.description, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Interior finishing services', itemListElement: services.map(service => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.title, description: service.description } })) }, ...(business.serviceArea ? { areaServed: business.serviceArea } : {}) },
     { '@type': 'WebSite', '@id': `${business.url}/#website`, url: business.url, name: business.name, inLanguage: 'en-CA', publisher: { '@id': `${business.url}/#business` } },
   ],
 };
@@ -36,7 +36,7 @@ for (const page of ['home', 'privacy', 'thank-you', 'not-found'] as Page[]) {
     <meta property="og:image" content="${business.url}/images/social.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Acadia Drywall — A better finish. From the inside out." />
+    <meta property="og:image:alt" content="Acadia Drywall — The finish is everything." />
     <meta name="twitter:card" content="summary_large_image" />
     ${page === 'home' ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>` : ''}`;
   const html = template.replace('<!--seo-->', seo).replace('<!--app-->', renderToString(<App page={page}/>));
