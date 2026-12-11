@@ -87,34 +87,42 @@ export const projects: Project[] = projectArchive.map((project, order) => {
 export const clients: Client[] = [
   {
     id: 'servicemaster', name: 'ServiceMaster Restore', displayName: 'ServiceMaster', descriptor: 'RESTORE', wordmark: 'italic', published: true, order: 0,
+    website: 'https://servicemasterrestore.ca/',
     logo: { src: '/images/clients/servicemaster.webp', alt: 'ServiceMaster Restore', width: 500, height: 151 },
   },
   {
     id: 'living', name: 'Living Realty', displayName: 'LIVING', descriptor: 'REALTY', wordmark: 'boxed', published: true, order: 1,
+    website: 'https://news.livingrealtykw.com/',
     logo: { src: '/images/clients/living.webp', alt: 'Living Realty', width: 400, height: 200 },
   },
   {
     id: 'meridian', name: 'Meridian Construction', displayName: 'meridian', descriptor: 'CONSTRUCTION', wordmark: 'sans', published: true, order: 2,
+    website: 'https://ca.linkedin.com/company/meridian-construction-inc-',
     logo: { src: '/images/clients/meridian.webp', alt: 'Meridian Construction', width: 200, height: 200 },
   },
   {
     id: 'del', name: 'DEL Property Management', displayName: 'DEL', descriptor: 'PROPERTY MANAGEMENT', wordmark: 'sans', published: true, order: 3,
+    website: 'https://www.delpropertymanagement.com/',
     logo: { src: '/images/clients/del.svg', alt: 'DEL Property Management', width: 120, height: 120 },
   },
   {
     id: 'antham', name: 'Antham Construction Group', displayName: 'ANTHAM', descriptor: 'CONSTRUCTION GROUP', wordmark: 'serif', published: true, order: 4,
+    website: 'https://anthamgroup.com/',
     logo: { src: '/images/clients/antham.webp', alt: 'Antham Construction Group', width: 500, height: 115 },
   },
   {
     id: 'ashbury', name: 'Ashbury', displayName: 'ASHBURY', wordmark: 'sans', published: true, order: 5,
+    // Exact historical logo is known; no matching website or business profile is verified.
     logo: { src: '/images/clients/ashbury.webp', alt: 'Ashbury', width: 224, height: 82 },
   },
   {
     id: 'symposium', name: 'Symposium Café', displayName: 'Symposium', descriptor: 'CAFÉ · RESTAURANT', wordmark: 'serif', published: true, order: 6,
+    website: 'https://symposiumcafe.com/',
     logo: { src: '/images/clients/symposium.svg', alt: 'Symposium Café', width: 268, height: 107 },
   },
   {
     id: 'cairn', name: 'Cairn Control Systems', displayName: 'CAIRN', descriptor: 'CONTROL SYSTEMS', wordmark: 'boxed', published: true, order: 7,
+    website: 'https://ca.linkedin.com/company/cairn-control-systems-inc.',
     logo: { src: '/images/clients/cairn.webp', alt: 'Cairn Control Systems', width: 252, height: 92 },
   },
 ];

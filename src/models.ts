@@ -24,6 +24,8 @@ export interface Project {
 export interface Client {
   id: string;
   name: string;
+  /** Verified company destination; omit when the business cannot be identified. */
+  website?: string;
   /** Optional uploaded logo; names remain the accessible fallback. */
   logo?: ImageAsset;
   displayName: string;

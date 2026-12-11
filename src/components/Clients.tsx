@@ -9,14 +9,21 @@ export function Clients({ records }: { records: Client[] }) {
         <h2 id="clients-heading">In good company.</h2>
       </div>
       <ul className="client-wall" aria-label="Past clients">
-        {visible.map(client => <li key={client.id} className="client-cell">
-          {client.logo
+        {visible.map(client => {
+          const mark = client.logo
             ? <span className="client-logo-frame"><AssetImage image={{ ...client.logo, alt: client.name }} sizes="(max-width: 700px) 35vw, 20vw" className="client-logo"/></span>
             : <div className={`wordmark wordmark--${client.wordmark}`} role="img" aria-label={client.name}>
               <span aria-hidden="true">{client.displayName}</span>
               {client.descriptor && <small aria-hidden="true">{client.descriptor}</small>}
-            </div>}
-        </li>)}
+            </div>;
+          return <li key={client.id} className="client-cell">
+            {client.website
+              ? <a className="client-link" href={client.website} target="_blank" rel="noopener noreferrer" aria-label={`${client.name} (opens in a new tab)`}>
+                {mark}
+              </a>
+              : mark}
+          </li>;
+        })}
       </ul>
     </div>
   </section>;

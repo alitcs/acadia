@@ -74,7 +74,13 @@ summary::-webkit-details-marker { display: none; }
 .clients-heading { text-align: center; margin-bottom: 26px; }
 .clients h2 { font-family: 'DM Sans Variable', Arial, sans-serif; font-size: .875rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .client-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; gap: 18px 22px; }
-.client-cell { min-width: 0; min-height: 61px; display: grid; place-items: center; padding: 7px 4px; }
+.client-cell { min-width: 0; min-height: 61px; display: grid; place-items: center; align-content: start; padding: 7px 4px; }
+.client-link { display: grid; justify-items: center; width: 100%; min-height: 72px; border-radius: 4px; }
+.client-link .client-logo, .client-link .wordmark { transition: transform .2s ease; }
+.client-link:focus-visible .client-logo, .client-link:focus-visible .wordmark { transform: scale(1.06); }
+@media (hover: hover) and (pointer: fine) {
+  .client-link:hover .client-logo, .client-link:hover .wordmark { transform: scale(1.06); }
+}
 .wordmark { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; max-width: 100%; color: #586350; }
 .wordmark > span { font-size: 1.25rem; line-height: 1.1; letter-spacing: -.04em; }
 .wordmark > small { font-family: var(--display); font-weight: 400; font-size: .75rem; line-height: 1.6; }
