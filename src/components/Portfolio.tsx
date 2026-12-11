@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import { categories } from '../content';
 import type { Project } from '../models';
 import { AssetImage } from './AssetImage';
 
@@ -10,8 +11,12 @@ export function Portfolio({ records }: { records: Project[] }) {
   const trigger = useRef<HTMLElement | null>(null);
   const restoreFocus = useRef(true);
   const collection = records.filter(project => project.published).sort((a, b) => a.order - b.order);
-  const selected = collection.find(project => project.id === selectedId);
-  const selectedIndex = collection.findIndex(project => project.id === selectedId);
+  const featured = collection.slice(0, 3);
+  // Featured cards are a mixed preview; browsing follows complete category groups.
+  const gallery = [...collection].sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || a.order - b.order);
+  const archive = gallery.filter(project => !featured.some(item => item.id === project.id));
+  const selected = gallery.find(project => project.id === selectedId);
+  const selectedIndex = gallery.findIndex(project => project.id === selectedId);
   const isOpen = selectedId !== null;
 
   useEffect(() => {
@@ -29,7 +34,7 @@ export function Portfolio({ records }: { records: Project[] }) {
   }, [isOpen]);
 
   function changeProject(direction: number) {
-    setSelectedId(collection[(selectedIndex + direction + collection.length) % collection.length].id);
+    setSelectedId(gallery[(selectedIndex + direction + gallery.length) % gallery.length].id);
     setPhotoIndex(0);
   }
 
@@ -50,9 +55,9 @@ export function Portfolio({ records }: { records: Project[] }) {
         <h2 id="work-heading">A little of what we do.</h2>
       </div>
       <div className="project-grid project-grid--featured">
-        {collection.slice(0, 3).map(project => renderProject(project, true))}
+        {featured.map(project => renderProject(project, true))}
       </div>
-      {collection.length > 3 && <details className="work-archive"><summary>More project photos <ChevronDown size={15} aria-hidden="true"/></summary><div className="project-grid">{collection.slice(3).map(project => renderProject(project))}</div></details>}
+      {archive.length > 0 && <details className="work-archive"><summary>More project photos <ChevronDown size={15} aria-hidden="true"/></summary><div className="project-grid">{archive.map(project => renderProject(project))}</div></details>}
     </div>
     <dialog ref={dialog} className="project-dialog" aria-labelledby="project-dialog-title" onClose={() => setSelectedId(null)} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }} onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); changeProject(1); } if (event.key === 'ArrowLeft') { event.preventDefault(); changeProject(-1); } }}>
       {selected && <div className="dialog-content">
@@ -61,7 +66,7 @@ export function Portfolio({ records }: { records: Project[] }) {
         <div className="dialog-info">
           <p className="eyebrow">{selected.category}</p><h3 id="project-dialog-title">{selected.title}</h3><p>{selected.description}</p>
           {selected.images.length > 1 && <div className="photo-choices" role="group" aria-label="Project photos">{selected.images.map((image, index) => <button key={image.src} aria-pressed={index === photoIndex} aria-label={`Photo ${index + 1}`} onClick={() => setPhotoIndex(index)}><AssetImage image={image} sizes="80px"/></button>)}</div>}
-          <div className="dialog-controls"><button onClick={() => changeProject(-1)}>Previous</button><span>{selectedIndex + 1} / {collection.length}</span><button onClick={() => changeProject(1)}>Next</button></div>
+          <div className="dialog-controls"><button onClick={() => changeProject(-1)}>Previous</button><span>{selectedIndex + 1} / {gallery.length}</span><button onClick={() => changeProject(1)}>Next</button></div>
           <a className="dialog-cta" href="/estimate/" onClick={() => { restoreFocus.current = false; dialog.current?.close(); }}>Get an estimate</a>
         </div>
       </div>}

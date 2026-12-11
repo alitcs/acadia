@@ -50,6 +50,7 @@ test('optional proof supports the same inquiry and restores viewer focus', async
   expect(accessibility.violations.map(item => item.id)).toEqual([]);
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.locator('.dialog-controls')).toContainText('2 / 18');
+  await expect(page.locator('.dialog-info .eyebrow')).toHaveText('Residential');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(first).toBeFocused();
@@ -59,6 +60,47 @@ test('optional proof supports the same inquiry and restores viewer focus', async
   await page.getByRole('dialog').getByRole('link', { name: 'Get an estimate', exact: true }).click();
   await expect(page).toHaveURL(/\/estimate\//);
   await expect(page.getByRole('form')).toBeVisible();
+});
+
+test('gallery browsing groups every project by category and wraps in both directions', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.project-grid--featured .project-caption > span')).toHaveText(['Residential', 'Commercial', 'Industrial']);
+  await page.locator('.project-grid--featured .project-card').first().click();
+  const sequence = [
+    ...Array(5).fill('Residential'),
+    ...Array(9).fill('Commercial'),
+    ...Array(4).fill('Industrial'),
+  ];
+  const sources = new Set<string>();
+  for (const [index, category] of sequence.entries()) {
+    await expect(page.locator('.dialog-info .eyebrow')).toHaveText(category);
+    await expect(page.locator('.dialog-controls > span')).toHaveText(`${index + 1} / 18`);
+    sources.add(await page.locator('.dialog-image > img').getAttribute('src') || '');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+  }
+  expect(sources.size).toBe(18);
+  await expect(page.locator('.dialog-controls > span')).toHaveText('1 / 18');
+  await page.getByRole('button', { name: 'Previous', exact: true }).click();
+  await expect(page.locator('.dialog-info .eyebrow')).toHaveText('Industrial');
+  await expect(page.locator('.dialog-controls > span')).toHaveText('18 / 18');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.dialog-info .eyebrow')).toHaveText('Residential');
+  await expect(page.locator('.dialog-controls > span')).toHaveText('1 / 18');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.dialog-controls > span')).toHaveText('18 / 18');
+  await page.keyboard.press('Escape');
+  await page.locator('.project-grid--featured .project-card').nth(1).click();
+  await expect(page.locator('.dialog-info .eyebrow')).toHaveText('Commercial');
+  await expect(page.locator('.dialog-controls > span')).toHaveText('6 / 18');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.locator('.dialog-info .eyebrow')).toHaveText('Commercial');
+  await page.keyboard.press('Escape');
+  await page.locator('.work-archive summary').click();
+  await expect(page.locator('.work-archive .project-caption > span')).toHaveText([
+    ...Array(4).fill('Residential'),
+    ...Array(8).fill('Commercial'),
+    ...Array(3).fill('Industrial'),
+  ]);
 });
 
 test('inquiries preserve details on failure and confirm only after acceptance', async ({ page }) => {
