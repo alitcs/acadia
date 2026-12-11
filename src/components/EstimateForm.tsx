@@ -33,7 +33,7 @@ export function EstimateForm() {
     <input type="hidden" name="form-name" value="project-inquiry"/>
     <input type="hidden" name="subject" value="New project inquiry — Acadia Drywall"/>
     <p className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabIndex={-1} autoComplete="off"/></label></p>
-    <p className="form-intro">A few details. A good place to start.<span>* Required</span></p>
+    <p className="form-intro">* Required fields</p>
     <div className="form-grid">
       <label>Your name *<input name="name" autoComplete="name" placeholder="Full name" required maxLength={120}/></label>
       <label>Email address *<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required maxLength={254}/></label>

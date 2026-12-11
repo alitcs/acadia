@@ -18,12 +18,12 @@ npm run build
 npm run preview
 ```
 
-The build writes `dist/`. Deploy that directory; do not publish the source directory. `npm run build` type-checks, builds, and generates the homepage, privacy page, thank-you page, 404 page, sitemap and robots.txt.
+The build writes `dist/`. Deploy that directory; do not publish the source directory. `npm run build` type-checks, builds, and generates the homepage, estimate page, privacy page, thank-you page, 404 page, sitemap and robots.txt.
 
 ## Netlify setup
 
 1. Connect this repository to the **client-owned** Netlify account. The included `netlify.toml` supplies the build command and publish directory.
-2. Enable form detection in Netlify's Forms settings and deploy. The built homepage contains a real `project-inquiry` form with `data-netlify="true"`, named fields, a form-name input and a honeypot. A second hidden form is unnecessary because the actual form is prerendered.
+2. Enable form detection in Netlify's Forms settings and deploy. The built `/estimate/` page contains a real `project-inquiry` form with `data-netlify="true"`, named fields, a form-name input and a honeypot. A second hidden form is unnecessary because the actual form is prerendered.
 3. Confirm that **project-inquiry** appears in Forms. Configure a submission email notification to the owner's real inbox. Where required, the recipient must accept Netlify's confirmation email or be an active team member. Do not assume notifications are configured by the source code.
 4. Submit an authorized test inquiry on the deployed site. Verify all three: the thank-you page, an entry in Netlify Forms, and actual receipt in the owner's inbox (including reply-to behavior). The submitter's `email` field supplies the reply-to value. Check spam folders. No live inquiries were submitted during development.
 5. Set `acadiadrywall.ca` as the primary custom domain, configure DNS and HTTPS, and redirect `www` to the primary domain. Preserve existing MX/TXT email records and any other required DNS records. Avoid replacing nameservers without an inventory.
@@ -35,9 +35,9 @@ Form POSTs use URL-encoded data. An unsuccessful response keeps the user's input
 
 - `src/content.ts`: phone, production URL, services, client records, project records, optional confirmed service area.
 - `src/models.ts`: public `Client`, `Project`, and `ImageAsset` contracts for future CMS integration.
-- `src/App.tsx`: restrained page structure, hero, navigation, expandable capabilities, contact and footer.
+- `src/App.tsx`: focused landing page, dedicated estimate page, expandable service details, contact and footer.
 - `src/components/Clients.tsx`: data-driven eight-company client wall, with uploaded-logo support and wordmark fallbacks.
-- `src/components/Portfolio.tsx`: data-driven gallery, category filters, progressive expansion, keyboard-accessible lightbox and multiple photos per project.
+- `src/components/Portfolio.tsx`: three featured work examples, optional photo archive, keyboard-accessible lightbox and multiple photos per project.
 - `src/components/EstimateForm.tsx`: four required inquiry fields; phone, company, project type and timeline stay optional inside an expandable area.
 - `src/styles.css`: brand palette, typography, layout and responsive styles.
 - `scripts/prerender.tsx`: page metadata, canonical URLs, social metadata, business/service structured data, sitemap.
@@ -49,21 +49,23 @@ Current coverage is **Newmarket, Ontario**, confirmed by the user. `business.ser
 
 ### Design and V2 content integration
 
-The homepage has five sections: a short introduction with one photograph and estimate button, past clients, selected work, compact services, and the inquiry form. The layout uses a shared 1080px maximum width, modest headings, equal gallery columns and consistent spacing. All primary actions lead to the same estimate form. The mobile floating action only appears after the opening estimate button leaves view and disappears while the contact section is visible.
+The primary journey is **homepage → `/estimate/` → `/thank-you/`**. The opening screen has a short introduction and one prominent estimate action. Past clients, three selected work photos and a concise company introduction support that decision below. Remaining photos and service details are optional native disclosures. There is no section menu, category filter or inline homepage form. Every estimate action opens the same dedicated four-field inquiry page; optional business details stay collapsed.
 
-There are no entrance animations, scroll choreography or animated decorative elements. Button hover feedback is limited to colour changes; the form shows a spinner only while submitting. The complete content remains readable without JavaScript, and reduced-motion preferences are respected. Backgrounds, fonts and imagery remain local assets.
+The layout uses a 1000px maximum width, modest headings and generous spacing. The three featured photos stay in one row, with a responsive image viewer for closer inspection. The mobile floating estimate action appears after the opening button leaves view and disappears while the final estimate section is visible. The phone number remains visible in the header at every screen size.
 
-V2 is **not implemented**. Content is prepared for it: client and project components receive record arrays, filter by `published`, and sort by `order`. Clients accept a `logo` image or a name fallback. Projects have stable IDs, a category, descriptive text, a cover image and an `images` array. Image records carry their own URL, alt text and dimensions rather than requiring a local filename convention in the UI. A future CMS adapter can supply these records without changing either layout. Arbitrary numbers of clients/projects are supported; the initial four portfolio items expand to the full published collection. Keep CMS content in prerendered build output when integrating publishing so the existing SEO and no-JavaScript behavior remain intact. If the CMS serves images from another origin, explicitly allow that origin in `netlify.toml`'s content security policy, or copy those images into the build; the current policy intentionally permits local assets only.
+There are no entrance animations, scroll choreography or animated decorative elements. Buttons have gentle colour, shadow and position feedback; the form shows a spinner only while submitting. Native links connect the landing page and intake without JavaScript, and the disclosures remain usable. Reduced-motion preferences are respected. Backgrounds, fonts and imagery remain local assets.
+
+V2 is **not implemented**. Content is prepared for it: client and project components receive record arrays, filter by `published`, and sort by `order`. Clients accept a `logo` image or a name fallback. Projects have stable IDs, a category, descriptive text, a cover image and an `images` array. Image records carry their own URL, alt text and dimensions rather than requiring a local filename convention in the UI. A future CMS adapter can supply these records without changing either layout. Arbitrary numbers of clients/projects are supported; the first three portfolio records are featured and the rest appear in the optional archive. Keep CMS content in prerendered build output when integrating publishing so the existing SEO and no-JavaScript behavior remain intact. If the CMS serves images from another origin, explicitly allow that origin in `netlify.toml`'s content security policy, or copy those images into the build; the current policy intentionally permits local assets only.
 
 ### Facts to confirm before production launch
 
-The site avoids invented reviews, ratings, city coverage, insurance/bonding assertions, project values, turnaround guarantees and project names. It uses the original website's services, phone, client relationships and construction-experience statement.
+The site avoids invented reviews, ratings, city coverage, insurance/bonding assertions, project values, turnaround guarantees and project names. It uses the original website's services, phone and client relationships.
 
 - **Service area / local SEO:** Newmarket, Ontario is confirmed and included in the site. A street address, wider service radius and Google Business Profile details have not been provided. Expand coverage only when confirmed; no GTA-wide claim is published. Add only genuine city/service pages with distinct content if later warranted.
 - **Lead inbox:** configure the actual recipient in Netlify and verify delivery before launch.
 - **Services / capabilities:** confirm current services, commercial tender process and availability. Copy asks customers to request prequalification information; it does not claim the company has particular credentials.
 - **Social proof:** past-client names reproduce relationships already stated on the original site. Confirm continuing permission/accuracy. Obtain attributed testimonials or a verified Google Business Profile; no fake reviews or aggregate-rating schema were added.
-- **Experience:** the old site states 25 years. This rebuild uses the conservative phrase “decades of Canadian construction experience,” not a guessed founding date or automatically incremented number.
+- **Experience:** the old site states 25 years. Confirm a current experience statement before publishing a year count or founding date; the current introduction avoids both.
 - **Privacy:** approve the inquiry-handling notice and actual retention practice. This site includes no marketing trackers, advertising cookies or newsletter signup.
 - **Photography:** confirm publishing rights and obtain higher-resolution originals. The 18 recovered images are only 600 × 450. They are suitable portfolio source material but limit large-screen photographic sharpness.
 
@@ -93,8 +95,8 @@ npx playwright install chromium
 npm test
 ```
 
-Tests exercise desktop and mobile layouts, initial-HTML SEO/form discovery, gallery filtering and keyboard focus restoration, form failure/retry/success with intercepted requests, expandable capabilities, immediate CTA visibility, reduced motion, and automated WCAG A/AA accessibility checks. Intercepted form tests do **not** prove live email delivery. Run the deployed-site test above for that.
+Tests exercise desktop and mobile layouts, initial-HTML SEO/form discovery, the single estimate journey, optional photo inspection and keyboard focus restoration, form failure/retry/success with intercepted requests, expandable services, immediate CTA visibility, the mobile follow-up action, no-JavaScript intake navigation, and automated WCAG A/AA accessibility checks. Intercepted form tests do **not** prove live email delivery. Run the deployed-site test above for that.
 
-There is no blanket SPA rewrite: real generated routes and Netlify's `404.html` retain proper not-found HTTP behavior. Static HTML is readable with JavaScript disabled; gallery enlargement/filtering and AJAX form handling enhance it when JavaScript runs.
+There is no blanket SPA rewrite: real generated routes and Netlify's `404.html` retain proper not-found HTTP behavior. Static HTML is readable with JavaScript disabled; gallery enlargement and AJAX form handling enhance it when JavaScript runs. The estimate and thank-you pages use `noindex, follow`; the homepage remains the primary search landing page.
 
 Security headers and hashed asset caching are configured in `netlify.toml`. Verify headers and canonical redirects on the deployed host. Submit the sitemap to the client's Google Search Console after domain verification; connect their real Google Business Profile if available. Rankings, conversion lifts and awards are not guaranteed by a build.

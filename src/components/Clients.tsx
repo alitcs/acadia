@@ -6,7 +6,7 @@ export function Clients({ records }: { records: Client[] }) {
   return <section className="clients" id="clients" tabIndex={-1} aria-labelledby="clients-heading">
     <div className="container">
       <div className="clients-heading">
-        <h2 id="clients-heading">Companies we’ve worked with.</h2>
+        <h2 id="clients-heading">In good company.</h2>
       </div>
       <ul className="client-wall" aria-label="Past clients">
         {visible.map(client => <li key={client.id} className="client-cell">

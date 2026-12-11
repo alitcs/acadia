@@ -1,55 +1,71 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('content and estimate form exist in initial HTML, with page-specific SEO', async ({ request }) => {
+test('public content and the dedicated Netlify form are delivered as static HTML', async ({ request }) => {
   const response = await request.get('/');
   expect(response.ok()).toBeTruthy();
-  const html = await response.text();
-  expect(html).toContain('Drywall &amp; interior walls');
-  expect(html).toContain('data-netlify="true"');
-  expect(html).toContain('name="form-name" value="project-inquiry"');
-  expect(html).toContain('application/ld+json');
-  expect(html).toContain('Serving Newmarket, Ontario.');
-  expect(html).toContain('Drywall Contractor in Newmarket, Ontario | Acadia Drywall');
-  expect(html).toContain('"areaServed":"Newmarket, Ontario"');
-  expect(html).toContain('https://acadiadrywall.ca/');
-  const privacy = await (await request.get('/privacy/')).text();
-  expect(privacy).toContain('<title>Privacy Policy | Acadia Drywall</title>');
+  const home = await response.text();
+  expect(home).toContain('Drywall &amp; interior walls');
+  expect(home).toContain('Serving Newmarket, Ontario.');
+  expect(home).toContain('Drywall Contractor in Newmarket, Ontario | Acadia Drywall');
+  expect(home).toContain('"areaServed":"Newmarket, Ontario"');
+  expect(home).toContain('application/ld+json');
+  const estimate = await (await request.get('/estimate/')).text();
+  expect(estimate).toContain('<title>Request an Estimate | Acadia Drywall</title>');
+  expect(estimate).toContain('data-netlify="true"');
+  expect(estimate).toContain('name="form-name" value="project-inquiry"');
+  expect(estimate).toContain('noindex, follow');
   const thanks = await (await request.get('/thank-you/')).text();
   expect(thanks).toContain('noindex, follow');
-  expect((await (await request.get('/sitemap.xml')).text())).toContain('<loc>https://acadiadrywall.ca/</loc>');
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://acadiadrywall.ca/</loc>');
 });
 
-test('portfolio filters, expands, opens a photo and returns keyboard focus', async ({ page }) => {
+test('every primary landing action opens the same focused intake', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  const group = page.getByRole('group', { name: 'Filter projects by category' });
-  await group.getByRole('button', { name: 'Residential', exact: true }).click();
-  await expect(page.locator('.project-card')).toHaveCount(4);
-  const project = page.locator('.project-card').first();
-  await project.click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.locator('.dialog-controls')).toContainText('2 / 5');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(project).toBeFocused();
-  await page.getByRole('button', { name: 'View all 5 projects' }).click();
-  await expect(page.locator('.project-card')).toHaveCount(5);
-  await group.getByRole('button', { name: 'All work', exact: true }).click();
-  await page.getByRole('button', { name: 'View all 18 projects' }).click();
-  await expect(page.locator('.project-card')).toHaveCount(18);
-  await expect(page.locator('.project-card img').first()).toHaveJSProperty('complete', true);
-  expect(await page.locator('.project-card img').first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.locator('.filters')).toHaveCount(0);
+  await expect(page.getByRole('form')).toHaveCount(0);
+  for (const action of await page.locator('a.button').all()) await expect(action).toHaveAttribute('href', '/estimate/');
+  const primary = page.getByRole('link', { name: 'Get an estimate for your project', exact: true });
+  await expect(primary).toBeInViewport({ ratio: 1 });
+  await primary.click();
+  await expect(page).toHaveURL(/\/estimate\//);
+  await expect(page.getByRole('form')).toBeVisible();
+  await expect(page.getByLabel('Your name *')).toBeInViewport();
+  await expect(page.locator('input[required], textarea[required]')).toHaveCount(4);
+  await expect(page.locator('.clients,.work')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('estimate submission sends expected fields and only confirms after acceptance', async ({ page }) => {
-  await page.goto('/#contact');
+test('optional proof supports the same inquiry and restores viewer focus', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.project-grid--featured .project-card')).toHaveCount(3);
+  await expect(page.locator('.work-archive .project-card').first()).not.toBeVisible();
+  const first = page.locator('.project-card').first();
+  await first.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const accessibility = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(accessibility.violations.map(item => item.id)).toEqual([]);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.locator('.dialog-controls')).toContainText('2 / 18');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(first).toBeFocused();
+  await page.locator('.work-archive summary').click();
+  await expect(page.locator('.project-card:visible')).toHaveCount(18);
+  await page.locator('.work-archive .project-card').first().click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Get an estimate', exact: true }).click();
+  await expect(page).toHaveURL(/\/estimate\//);
+  await expect(page.getByRole('form')).toBeVisible();
+});
+
+test('inquiries preserve details on failure and confirm only after acceptance', async ({ page }) => {
+  await page.goto('/estimate/');
   await page.getByLabel('Your name *').fill('Test Customer');
   await page.getByLabel('Email address *').fill('test@example.com');
-  await page.getByLabel('Project location *').fill('Project city');
+  await page.getByLabel('Project location *').fill('Newmarket');
   await page.getByLabel('What do you have in mind? *').fill('Drywall and framing for an interior renovation.');
   let payload = '';
   await page.route('**/*', async route => {
@@ -73,92 +89,72 @@ test('estimate submission sends expected fields and only confirms after acceptan
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your inquiry is in.');
 });
 
-test('homepage and estimate form pass automated accessibility checks', async ({ page }) => {
-  await page.goto('/');
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-  const violations = results.violations.map(violation => ({ id: violation.id, nodes: violation.nodes.map(node => ({ target: node.target, message: node.failureSummary })) }));
-  expect(violations).toEqual([]);
-});
-
-test('navigation, service details and layout work at narrow widths', async ({ page }, testInfo) => {
-  await page.goto('/');
-  if (testInfo.project.name === 'mobile') {
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work', exact: true })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Services' }).click();
-    await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
+test('landing and intake meet automated accessibility checks', async ({ page }) => {
+  for (const route of ['/', '/estimate/']) {
+    await page.goto(route);
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    const failures = result.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }));
+    expect(failures).toEqual([]);
   }
-  await page.locator('.craft-list summary').filter({ hasText: 'For contractors & businesses' }).click();
-  await expect(page.locator('.craft-list details[open]')).toContainText('Share your scope, location and bid deadline');
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  expect(overflow).toBeFalsy();
-  await page.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); (document.activeElement as HTMLElement)?.blur(); });
-  await page.evaluate(async () => { await document.fonts.ready; document.querySelectorAll('.reveal-pending').forEach(el => el.classList.remove('reveal-pending')); });
-  await page.screenshot({ path: `.qa/${testInfo.project.name}.png`, fullPage: true });
 });
 
-test('core content and native inquiry work without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4173/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Interior finishing.');
-  await expect(page.getByRole('form')).toHaveAttribute('method', 'POST');
-  await expect(page.getByRole('form')).toHaveAttribute('action', '/thank-you/');
-  await expect(page.locator('.project-card').first()).toHaveAttribute('href', /\.webp$/);
-  await context.close();
-});
-
-test('the primary action is visible immediately and respects reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('optional business information stays available without blocking an inquiry', async ({ page }) => {
   await page.goto('/');
-  const action = page.getByRole('link', { name: 'Get an estimate for your project', exact: true });
-  await expect(action).toBeInViewport({ ratio: 1 });
-  expect(await action.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   await expect(page.locator('.client-cell')).toHaveCount(8);
-  await action.click();
-  await expect(page.getByLabel('Your name *')).toBeInViewport();
+  await page.locator('.services-disclosure summary').click();
+  await expect(page.locator('.services-content')).toContainText('Drywall & interior walls');
+  await expect(page.locator('.services-content')).toContainText('Share your scope, location and bid deadline');
+  await page.locator('#next-step').getByRole('link', { name: 'Get an estimate' }).click();
   await page.locator('.form-extra summary').click();
   await expect(page.getByLabel('Company', { exact: true })).toBeVisible();
 });
 
-test('mobile action follows the browsing context without competing with the form', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile', 'Floating action is only used on mobile.');
+test('the complete inquiry path works without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/');
+    await page.getByRole('link', { name: 'Get an estimate for your project', exact: true }).click();
+    await expect(page).toHaveURL(/\/estimate\//);
+    await expect(page.getByRole('form')).toHaveAttribute('method', 'POST');
+    await expect(page.getByRole('form')).toHaveAttribute('action', '/thank-you/');
+    await expect(page.getByLabel('Your name *')).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test('mobile follow-up action leads directly to intake', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'The floating action is mobile only.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.mobile-contact')).toHaveCount(0);
-  await page.locator('#clients').scrollIntoViewIfNeeded();
+  await page.locator('#clients').evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.mobile-contact')).toBeVisible();
+  await page.locator('#next-step').evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.mobile-contact')).toHaveCount(0);
+  await page.locator('#clients').evaluate(element => element.scrollIntoView({ block: 'start' }));
   await expect(page.locator('.mobile-contact')).toBeVisible();
   await page.locator('.mobile-contact').getByRole('link', { name: 'Get an estimate' }).click();
-  await expect(page.getByLabel('Your name *')).toBeInViewport();
+  await expect(page).toHaveURL(/\/estimate\//);
   await expect(page.locator('.mobile-contact')).toHaveCount(0);
 });
 
-test('intermediate widths and supporting pages remain accessible', async ({ page }) => {
-  for (const width of [320, 768, 1024]) {
+test('phone contact and layout work on both screens at every viewport size', async ({ page }) => {
+  for (const width of [320, 390, 701, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `No overflow at ${width}px`).toBeTruthy();
-  }
-  for (const path of ['/privacy/', '/thank-you/']) {
-    await page.goto(path);
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    const violations = results.violations.map(violation => ({ id: violation.id, targets: violation.nodes.map(node => node.target) }));
-    expect(violations).toEqual([]);
+    for (const route of ['/', '/estimate/']) {
+      await page.goto(route);
+      const phone = page.locator('header .header-phone');
+      await expect(phone.locator('span')).toBeVisible();
+      await expect(phone).toHaveAttribute('href', 'tel:+16472100253');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} at ${width}px`).toBeTruthy();
+    }
   }
 });
 
-test('header phone number stays visible and callable at every layout size', async ({ page }) => {
-  for (const width of [320, 390, 701, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    const phone = page.locator('header .header-phone');
-    await expect(phone).toBeVisible();
-    await expect(phone.locator('span')).toBeVisible();
-    await expect(phone).toHaveText('647.210.0253');
-    await expect(phone).toHaveAttribute('href', 'tel:+16472100253');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `No overflow at ${width}px`).toBeTruthy();
+test('supporting pages remain accessible', async ({ page }) => {
+  for (const route of ['/privacy/', '/thank-you/']) {
+    await page.goto(route);
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(result.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
   }
 });
