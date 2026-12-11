@@ -41,7 +41,7 @@ Form POSTs use URL-encoded data. An unsuccessful response keeps the user's input
 - `src/components/EstimateForm.tsx`: four required inquiry fields; phone, company, project type and timeline stay optional inside an expandable area.
 - `src/styles.css`: brand palette, typography, layout and responsive styles.
 - `scripts/prerender.tsx`: page metadata, canonical URLs, social metadata, business/service structured data, sitemap.
-- `public/images`: optimized real portfolio photos and social image.
+- `public/images`: optimized real portfolio photos, social image and locally hosted client logos.
 
 The production URL is `https://acadiadrywall.ca`. Change `business.url` and the domain redirects if the final domain changes. Add a verified service region to `business.serviceArea` to include it in structured data, then update visible copy, page title and description consistently.
 
@@ -64,7 +64,7 @@ The site avoids invented reviews, ratings, city coverage, insurance/bonding asse
 - **Service area / local SEO:** Newmarket, Ontario is confirmed and included in the site. A street address, wider service radius and Google Business Profile details have not been provided. Expand coverage only when confirmed; no GTA-wide claim is published. Add only genuine city/service pages with distinct content if later warranted.
 - **Lead inbox:** configure the actual recipient in Netlify and verify delivery before launch.
 - **Services / capabilities:** confirm current services, commercial tender process and availability. Copy asks customers to request prequalification information; it does not claim the company has particular credentials.
-- **Social proof:** past-client names reproduce relationships already stated on the original site. Confirm continuing permission/accuracy. Obtain attributed testimonials or a verified Google Business Profile; no fake reviews or aggregate-rating schema were added.
+- **Social proof:** past-client names and logos reproduce relationships already stated on the original site. Logo artwork is sourced below. Confirm continuing permission/accuracy. Obtain attributed testimonials or a verified Google Business Profile; no fake reviews or aggregate-rating schema were added.
 - **Experience:** the old site states 25 years. Confirm a current experience statement before publishing a year count or founding date; the current introduction avoids both.
 - **Privacy:** approve the inquiry-handling notice and actual retention practice. This site includes no marketing trackers, advertising cookies or newsletter signup.
 - **Photography:** confirm publishing rights and obtain higher-resolution originals. The 18 recovered images are only 600 × 450. They are suitable portfolio source material but limit large-screen photographic sharpness.
@@ -84,6 +84,23 @@ Reviewed December 9, 2026:
 Project titles are editorial descriptions of the visible work, not claims about named clients or locations. Categories are retained from the original site's gallery. The site contains no AI-generated or stock project photos. The supplied logo is stored unchanged at `public/images/acadialogo.png` and used in the header, footer, favicon and business structured data. The header/footer SVG viewport fits the mark's visible bounds without modifying the original PNG.
 
 The prepared assets are included source assets and need not be regenerated for normal builds. To regenerate them, `npm run assets` uses `ACADIA_ASSET_SOURCE`, or the OS temporary directory's `acadia-site-review` folder, and downloads missing gallery photos from the original site. The supplied logo remains a checked-in asset and is not regenerated.
+
+### Client logo sources
+
+Researched December 10, 2026. All eight client records now use actual image assets in `public/images/clients/`. They retain accessible company names and fixed image dimensions. Logos display in their original colours without CSS filters or blending. SVGs are self-contained and contain no scripts or remote image dependencies. Raster artwork is encoded as lossless WebP without enlarging it. No logo is generated or redrawn. Future CMS logo uploads use the existing `Client.logo` contract.
+
+| Client / local file | Artwork source | Matching notes |
+| --- | --- | --- |
+| ServiceMaster Restore / `servicemaster.webp` | [Official Canadian site](https://servicemasterrestore.ca/) — [/images/assets/logo_restore.webp](https://servicemasterrestore.ca/images/assets/logo_restore.webp) | Current Canadian Restore identity; original banner establishes the historical client relationship. |
+| Living Realty / `living.webp` | [Official Living Realty news site](https://news.livingrealtykw.com/) — [logo image referenced in its business structured data](https://news.livingrealtykw.com/wp-content/uploads/2023/09/Logo-LivingRealty40black.png) | The red framed LIVING mark matches the original banner. The official source includes its 40+ years lockup. |
+| Meridian Construction / `meridian.webp` | [Ontario company's own LinkedIn profile](https://ca.linkedin.com/company/meridian-construction-inc-) | Profile identifies the Etobicoke company and `meridianconstruction.ca`. The MCI mark matches the original banner; unrelated Meridian firms were excluded. This is a low-resolution profile logo. |
+| DEL Property Management / `del.svg` | [Official site](https://www.delpropertymanagement.com/) — [/footer-logo.svg](https://www.delpropertymanagement.com/footer-logo.svg) | Full company-name lockup; matches the DEL identity in the original banner. |
+| Antham Construction Group / `antham.webp` | [Official site](https://anthamgroup.com/) — [header logo](https://anthamgroup.com/wp-content/uploads/2019/05/Antham-Logo.png) | Matching mountain/triangle mark and company name. |
+| Ashbury / `ashbury.webp` | [Acadia's original client-history banner](https://acadiadrywall.ca/img/banner-bg.jpg) | Exact historical artwork, cropped at x1118/y350, 224×82 from the 1800×650 banner. A clean standalone official source could not be verified; no unrelated Ashbury logo was substituted. |
+| Symposium Café / `symposium.svg` | [Official site](https://symposiumcafe.com/) — [/images/logo-black.svg](https://symposiumcafe.com/images/logo-black.svg), linked by its [franchise page](https://symposiumcafe.com/franchise-opportunities/location-for-sale-ottawa) | Official black version avoids white-on-white text and a dated anniversary graphic. |
+| Cairn Control Systems / `cairn.webp` | [Acadia's original client-history banner](https://acadiadrywall.ca/img/banner-bg.jpg) | Exact historical artwork, cropped at x1363/y342, 252×92. [Liberty's acquisition notice](https://libertysecurity.ca/wp-content/uploads/2022/08/20220822_Customer-Welcome-Letter_RMR_Email.pdf) explains the retired identity. It remains Cairn in this historical client list, rather than implying Acadia worked for its successor. |
+
+The two banner crops retain their source background and light texture. Higher-resolution standalone originals for Ashbury, Cairn and Meridian would improve those three assets. Client logos do not link visitors away from the estimate journey.
 
 Fonts: Manrope and DM Sans, self-hosted via Fontsource; respective license files are in the installed packages. Icons: Lucide (ISC license).
 

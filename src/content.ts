@@ -82,15 +82,39 @@ export const projects: Project[] = projectArchive.map((project, order) => {
   return { ...project, cover, images: [cover], published: true, order };
 });
 
-// Relationships recovered from the original Acadia homepage. New records and
-// uploaded logo URLs need no changes to the client-wall component.
+// Relationships recovered from the original Acadia homepage. Logo sources and
+// historical artwork are documented in README.md. CMS uploads use the same shape.
 export const clients: Client[] = [
-  { id: 'servicemaster', name: 'ServiceMaster Restore', displayName: 'ServiceMaster', descriptor: 'RESTORE', wordmark: 'italic', published: true, order: 0 },
-  { id: 'living', name: 'Living Realty', displayName: 'LIVING', descriptor: 'REALTY', wordmark: 'boxed', published: true, order: 1 },
-  { id: 'meridian', name: 'Meridian Construction', displayName: 'meridian', descriptor: 'CONSTRUCTION', wordmark: 'sans', published: true, order: 2 },
-  { id: 'del', name: 'DEL Property Management', displayName: 'DEL', descriptor: 'PROPERTY MANAGEMENT', wordmark: 'sans', published: true, order: 3 },
-  { id: 'antham', name: 'Antham Construction Group', displayName: 'ANTHAM', descriptor: 'CONSTRUCTION GROUP', wordmark: 'serif', published: true, order: 4 },
-  { id: 'ashbury', name: 'Ashbury', displayName: 'ASHBURY', wordmark: 'sans', published: true, order: 5 },
-  { id: 'symposium', name: 'Symposium Café', displayName: 'Symposium', descriptor: 'CAFÉ · RESTAURANT', wordmark: 'serif', published: true, order: 6 },
-  { id: 'cairn', name: 'Cairn Control Systems', displayName: 'CAIRN', descriptor: 'CONTROL SYSTEMS', wordmark: 'boxed', published: true, order: 7 },
+  {
+    id: 'servicemaster', name: 'ServiceMaster Restore', displayName: 'ServiceMaster', descriptor: 'RESTORE', wordmark: 'italic', published: true, order: 0,
+    logo: { src: '/images/clients/servicemaster.webp', alt: 'ServiceMaster Restore', width: 500, height: 151 },
+  },
+  {
+    id: 'living', name: 'Living Realty', displayName: 'LIVING', descriptor: 'REALTY', wordmark: 'boxed', published: true, order: 1,
+    logo: { src: '/images/clients/living.webp', alt: 'Living Realty', width: 400, height: 200 },
+  },
+  {
+    id: 'meridian', name: 'Meridian Construction', displayName: 'meridian', descriptor: 'CONSTRUCTION', wordmark: 'sans', published: true, order: 2,
+    logo: { src: '/images/clients/meridian.webp', alt: 'Meridian Construction', width: 200, height: 200 },
+  },
+  {
+    id: 'del', name: 'DEL Property Management', displayName: 'DEL', descriptor: 'PROPERTY MANAGEMENT', wordmark: 'sans', published: true, order: 3,
+    logo: { src: '/images/clients/del.svg', alt: 'DEL Property Management', width: 120, height: 120 },
+  },
+  {
+    id: 'antham', name: 'Antham Construction Group', displayName: 'ANTHAM', descriptor: 'CONSTRUCTION GROUP', wordmark: 'serif', published: true, order: 4,
+    logo: { src: '/images/clients/antham.webp', alt: 'Antham Construction Group', width: 500, height: 115 },
+  },
+  {
+    id: 'ashbury', name: 'Ashbury', displayName: 'ASHBURY', wordmark: 'sans', published: true, order: 5,
+    logo: { src: '/images/clients/ashbury.webp', alt: 'Ashbury', width: 224, height: 82 },
+  },
+  {
+    id: 'symposium', name: 'Symposium Café', displayName: 'Symposium', descriptor: 'CAFÉ · RESTAURANT', wordmark: 'serif', published: true, order: 6,
+    logo: { src: '/images/clients/symposium.svg', alt: 'Symposium Café', width: 268, height: 107 },
+  },
+  {
+    id: 'cairn', name: 'Cairn Control Systems', displayName: 'CAIRN', descriptor: 'CONTROL SYSTEMS', wordmark: 'boxed', published: true, order: 7,
+    logo: { src: '/images/clients/cairn.webp', alt: 'Cairn Control Systems', width: 252, height: 92 },
+  },
 ];
