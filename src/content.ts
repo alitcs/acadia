@@ -3,7 +3,7 @@ export type { Category } from './models';
 
 export const business = {
   name: 'Acadia Drywall',
-  phone: '647.210.0253',
+  phone: '647-210-0253',
   telephone: '+16472100253',
   url: 'https://acadiadrywall.ca',
   // Current coverage confirmed by the user; expand only as coverage changes.
